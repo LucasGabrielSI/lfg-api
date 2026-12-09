@@ -27,7 +27,7 @@ Os documentos em `docs/` são a fonte da verdade. Toda issue e toda revisão dev
 - **Platform**: `name`, `slug` (PC, PS5, Xbox, Switch…).
 - **Game**: `name`, `slug`, `platforms` (N:N com Platform).
 - **Room**: a sala. `owner` (FK User), `game` (FK Game), `platform` (FK Platform), `title`, `description`, `scheduled_at`, `max_players` (2 a 10, contando o dono), `status` (`open` | `closed`), `created_at`.
-- **JoinRequest**: pedido para entrar. `room` (FK Room), `player` (FK User), `message` (opcional), `status` (`pending` | `accepted` | `rejected` | `left`), `created_at`. Um pedido `accepted` **é** a participação na sala.
+- **JoinRequest**: pedido para entrar. `room` (FK Room), `player` (FK User), `message` (opcional), `status` (`pending` | `accepted` | `rejected` | `cancelled` | `left` | `removed`), `created_at`, `updated_at`. Um pedido `accepted` **é** a participação na sala. As transições de status permitidas estão na máquina de estados de `docs/endpoints.md`.
 
 ### Regras de negócio
 
@@ -36,9 +36,9 @@ Os documentos em `docs/` são a fonte da verdade. Toda issue e toda revisão dev
 3. Um jogador só pode ter um pedido ativo (`pending` ou `accepted`) por sala.
 4. O dono não pode pedir para entrar na própria sala.
 5. Não é possível aceitar um pedido com a sala cheia, mesmo com dois aceites simultâneos.
-6. Só o dono da sala aceita, recusa ou remove jogadores.
-7. Só o dono edita ou fecha a sala. Uma sala `closed` não recebe pedidos.
-8. O jogador pode sair da sala, e o pedido vira `left`.
+6. Só o dono da sala aceita, recusa ou remove jogadores (`accepted`, `rejected`, `removed`).
+7. Só o dono edita ou fecha a sala. Uma sala `closed` não recebe pedidos. `game` e `platform` não mudam depois da criação.
+8. O jogador pode cancelar um pedido pendente (`cancelled`) ou sair da sala (`left`).
 9. Games e plataformas só são criados pelo admin. Os usuários só leem.
 10. Quando um pedido é aceito, o jogador recebe um e-mail de forma assíncrona.
 
